@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101426"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>PIXEL PUSHUPS • 2027</title>
+<style>
+:root{--bg:#101426;--panel:#1d2440;--tile:#283251;--edge:#45527a;--cream:#fff4d8;--mint:#7bf5b3;--purple:#ae8aff;--orange:#ffcb6a;--muted:#a0aacf}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center;padding:24px 12px 60px;image-rendering:pixelated}.wrap{max-width:760px;margin:auto}h1{font-size:clamp(23px,6vw,43px);letter-spacing:1px;margin:12px 0 2px;text-shadow:4px 4px #55458d}.sub{color:var(--muted);font-size:12px;margin:0 0 24px}.card{background:var(--panel);border:4px solid var(--edge);box-shadow:7px 7px #080b19;padding:19px;margin:16px 3px 24px}.tiny{color:var(--purple);font-weight:bold;font-size:13px;letter-spacing:1px}.target{font-size:clamp(84px,22vw,140px);line-height:1;font-weight:900;margin:8px}.units{font-size:21px}.status{padding:10px;color:var(--orange);min-height:44px;font-weight:800}.success{color:var(--mint)}button{cursor:pointer;display:inline-block;background:var(--purple);color:#101426;border:0;border-bottom:5px solid #6c4ac9;box-shadow:4px 4px #080b19;padding:14px 18px;font:900 15px ui-monospace,monospace;margin:7px 4px;min-height:48px}button:disabled{opacity:.35;cursor:not-allowed}.primary{background:var(--mint);border-bottom-color:#398c69}.orange{background:var(--orange);border-bottom-color:#aa7a36}.help{font-size:12px;color:var(--muted);line-height:1.55}.months{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.monthbtn{padding:9px 2px;margin:0;font-size:12px;min-height:36px}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:var(--tile);padding:11px 1px;font-size:12px;position:relative;min-width:0;min-height:42px;border:0;border-bottom:3px solid #131a31;box-shadow:none;margin:0;touch-action:manipulation}.day{-webkit-tap-highlight-color:rgba(123,245,179,.35);-webkit-user-select:none;user-select:none;touch-action:manipulation;pointer-events:auto}.day.done{background:var(--mint);color:#101426;font-weight:bold;border-bottom-color:#398c69}.day.today{outline:3px solid var(--purple);outline-offset:-3px}.day.future{opacity:.35;cursor:not-allowed;filter:grayscale(.45)}.weekday{color:var(--muted);font-size:12px;padding:8px 0}.monthtitle{font-size:18px;margin:16px}.footer{margin-top:24px;color:var(--muted);font-size:11px;line-height:1.6}.alert{border:2px solid #6a5a9c;padding:12px;margin:12px auto;font-size:12px;line-height:1.6;background:#151b34}.bar{background:#12192c;height:16px;border:2px solid var(--edge);margin-top:12px}.fill{height:100%;width:0;background:var(--mint)}.hidden{display:none!important}.warning{color:var(--orange)}
+</style></head>
+<body><main class="wrap"><h1>▟ PIXEL PUSHUPS ▙</h1><p class="sub">365 DAYS • +1 REP EVERY DAY • TAP TO COMPLETE</p>
+<section class="card"><div class="tiny" id="dayLabel">TODAY'S QUEST</div><div class="target" id="target">1</div><div class="units">PUSH-UPS</div><div class="status" id="dailyStatus">READY?</div><button id="complete" class="primary">✓ COMPLETE TODAY</button><div class="help">Tap a calendar square to mark that day complete (or undo it). Future dates stay locked.</div><div class="bar"><div class="fill" id="fill"></div></div><p class="help" id="progress">1 / 365 days complete</p></section>
+<section class="card"><div class="tiny">2027 QUEST MAP</div><div class="monthtitle" id="monthtitle">JANUARY</div><div class="months" id="months"></div><p class="help" id="summary"></p><div class="grid" id="days"></div></section>
+<section class="card"><div class="tiny">6 PM • HARD MODE ALARM</div><div class="status" id="alertStatus">3 ALERTS / MIN • 20 MIN</div><p class="help">When this page stays open, unfinished days trigger on-screen alerts at 6:00, 6:00:20, 6:00:40, and every 20 seconds until 6:20 PM. Mark today complete to stop them.</p><button id="enableAlerts" class="orange">🔔 ENABLE IN-PAGE ALERTS</button><div class="alert" id="notice">For reliable reminders when this page is closed or your phone is locked, create a 6 PM daily alarm in iPhone Clock or Shortcuts. Safari cannot guarantee 60 background notifications or bypass Silent/Focus modes.</div></section>
+<p class="footer"><strong>BUILD: TAP-FIX 2</strong> • Your checkmarks are saved in this browser on this device. They do not automatically sync to Scriptable or other phones. If you clear Safari website data, progress may be lost. This is a manual honesty-based tracker, not camera-verified.</p>
+</main><script>
+(()=>{'use strict';
+const YEAR=2027, START='2027-01-01', KEY='pixelpushups-tap-2027';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dayIndex=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2027,0,1))/86400000)+1};
+const today=()=>fmt(new Date());
+let completed={};try{completed=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{};
+// Preserve checked days from earlier camera versions when they exist on the same origin.
+for(const oldKey of ['pixelpushups-camera-2027']){try{const old=JSON.parse(localStorage.getItem(oldKey)||'{}');for(const [k,v] of Object.entries(old)){if(v&&dayIndex(k)>=1&&dayIndex(k)<=365&&k<=today()&&!(k in completed))completed[k]=true}}catch{}}
+// Lock future days even if an older version accidentally stored a checkmark.
+for(const key of Object.keys(completed)){
+  if(key>today() || dayIndex(key)<1 || dayIndex(key)>365) delete completed[key];
+}
+if(!Object.prototype.hasOwnProperty.call(completed,START))completed[START]=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(completed))}catch{$('notice').textContent='Your browser is blocking local storage. Checkmarks may not be saved.'}}
+save();
+let month=(new Date().getFullYear()===YEAR)?new Date().getMonth():0;
+const names=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function count(){return Object.entries(completed).filter(([k,v])=>v && k<=today() && dayIndex(k)>=1 && dayIndex(k)<=365).length}
+function redraw(){const k=today(),n=dayIndex(k),isCurrent=n>=1&&n<=365;
+$('dayLabel').textContent=isCurrent?`DAY ${n} OF 365 • ${k}`:'2027 CHALLENGE';$('target').textContent=isCurrent?n:'—';
+$('dailyStatus').textContent=!isCurrent?'THE 2027 CHALLENGE IS NOT ACTIVE TODAY':completed[k]?'★ QUEST COMPLETE ★':'FINISH YOUR REPS TO CLAIM TODAY';$('dailyStatus').className='status'+(completed[k]?' success':'');
+$('complete').disabled=!isCurrent;$('complete').textContent=completed[k]?'↶ UNDO TODAY':'✓ COMPLETE TODAY';
+$('progress').textContent=`${count()} / 365 DAYS COMPLETE`; $('fill').style.width=`${count()/365*100}%`;
+$('months').replaceChildren();names.forEach((name,i)=>{let b=document.createElement('button');b.className='monthbtn';b.textContent=name;b.style.background=i===month?'var(--mint)':'var(--purple)';b.setAttribute('aria-pressed',String(i===month));b.type='button';b.addEventListener('click',()=>{month=i;redraw()});$('months').append(b)});
+$('monthtitle').textContent=new Date(YEAR,month,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase();$('summary').textContent=`${count()} / 365 days checked • tap a date to toggle`;
+const grid=$('days');grid.replaceChildren();['M','T','W','T','F','S','S'].forEach(w=>{const e=document.createElement('div');e.className='weekday';e.textContent=w;grid.append(e)});
+for(let i=0;i<(new Date(YEAR,month,1).getDay()+6)%7;i++)grid.append(document.createElement('div'));
+const max=new Date(YEAR,month+1,0).getDate();for(let d=1;d<=max;d++){
+const key=`2027-${pad(month+1)}-${pad(d)}`,b=document.createElement('button'),future=key>k;
+b.type='button';b.dataset.day=key;b.className='day'+(completed[key]?' done':'')+(key===k?' today':'')+(future?' future':'');b.disabled=future;b.setAttribute('aria-label',`${key}: ${dayIndex(key)} push-ups, ${completed[key]?'completed':'not completed'}`);
+b.textContent=d+(future?' 🔒':completed[key]?' ✓':'');b.title=future?'LOCKED — available on '+key:dayIndex(key)+' push-ups';grid.append(b)}
+}
+function toggle(k){if(k>today()||dayIndex(k)<1||dayIndex(k)>365)return;completed[k]=!completed[k];save();redraw();checkAlarm();$('summary').textContent=(completed[k]?'✓ CHECKED OFF ':'↶ UNCHECKED ')+k+' • '+count()+' / 365 COMPLETE';}
+$('days').addEventListener('click',event=>{const b=event.target.closest('button[data-day]');if(!b||b.disabled)return;event.preventDefault();toggle(b.dataset.day)});
+$('complete').addEventListener('click',event=>{event.preventDefault();toggle(today())});
+let inPageEnabled=false,lastSlot='';
+function alarmSlot(now){if(now.getFullYear()!==YEAR||now.getHours()!==18||now.getMinutes()>=20)return -1;return now.getMinutes()*3+Math.floor(now.getSeconds()/20)}
+function checkAlarm(){const now=new Date(),k=fmt(now),slot=alarmSlot(now);const active=inPageEnabled&&slot>=0&&!completed[k];
+$('alertStatus').textContent=completed[k]?'✓ TODAY COMPLETE • NO ALERTS':active?'⚠ PUSH-UPS STILL NOT DONE!':slot>=0?'ALERT WINDOW • 6:00–6:20 PM':'3 ALERTS / MIN • 6:00–6:20 PM';
+if(active){const id=k+'-'+slot;if(lastSlot!==id){lastSlot=id;$('notice').textContent=`⚠ DAY ${dayIndex(k)}: ${dayIndex(k)} PUSH-UPS! CHECK OFF TODAY WHEN DONE.`;if('vibrate'in navigator)navigator.vibrate([200,100,200]);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('PIXEL PUSHUPS • QUEST INCOMPLETE',{body:`Complete your ${dayIndex(k)} push-ups!`,tag:'pixel-pushups-'+slot})}catch{}}}}else if(slot<0)lastSlot='';
+}
+$('enableAlerts').onclick=async()=>{inPageEnabled=true;$('enableAlerts').textContent='✓ IN-PAGE ALERTS ENABLED';if('Notification'in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch{}}$('notice').textContent='In-page reminders enabled for this open page. iPhone may block notification banners, and closed/locked-screen alerts are NOT guaranteed. Set a separate 6 PM iPhone alarm.';checkAlarm()};
+redraw();checkAlarm();setInterval(()=>{if(fmt(new Date())!==window.__pixelDate){window.__pixelDate=fmt(new Date());redraw()}checkAlarm()},1000);window.__pixelDate=today();
+})();
+</script></body></html>
